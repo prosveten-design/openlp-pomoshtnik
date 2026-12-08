@@ -102,10 +102,22 @@ def add_image(data: bytes, name: str) -> dict:
         con = sqlite3.connect(IMG_DB, timeout=15)
         try:
             with con:
-                cur = con.execute("insert into image_filenames (group_id, filename) values (?,?)", (None, fn))
+                cur = con.execute("insert into image_filenames (group_id, filename) values (?,?)", (0, fn))   # 0 = без група; NULL срива OpenLP 2.4
             return {'status': 'added', 'id': fn, 'rowid': cur.lastrowid}
         finally:
             con.close()
+
+
+def repair_images() -> int:
+    """Поправя записи от по-стара версия на помощника (group_id NULL -> OpenLP 2.4 се срива при пускане)."""
+    if not os.path.exists(IMG_DB):
+        return 0
+    con = sqlite3.connect(IMG_DB, timeout=15)
+    try:
+        with con:
+            return con.execute("update image_filenames set group_id = 0 where group_id is null").rowcount
+    finally:
+        con.close()
 
 
 def make_handler(db_path):
@@ -163,6 +175,11 @@ def main():
     if not os.path.exists(a.db):
         print('Не намирам базата с песни:', a.db, '\nУкажи пътя с --db'); sys.exit(1)
     print('Помощник за OpenLP: слуша на порт', a.port, '| база:', a.db, '\nНе затваряй този прозорец, докато ползваш Песнарка Про с OpenLP.', flush=True)
+    try:
+        if repair_images():
+            print('Поправени са картинки в базата на OpenLP. Ако OpenLP даде грешка, пусни го отново.', flush=True)
+    except Exception as e:
+        print('Картинките не можаха да се проверят:', e, flush=True)
     ThreadingHTTPServer(('0.0.0.0', a.port), make_handler(a.db)).serve_forever()
 
 
