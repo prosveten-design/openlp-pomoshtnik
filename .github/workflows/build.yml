@@ -1,0 +1,19 @@
+name: build
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+jobs:
+  windows-exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pyinstaller
+      - run: pyinstaller --onefile --console --name OpenLP-pomoshtnik openlp_helper.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OpenLP-pomoshtnik-unsigned
+          path: dist/OpenLP-pomoshtnik.exe
