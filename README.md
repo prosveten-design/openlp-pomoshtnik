@@ -24,9 +24,18 @@ images, but it cannot *add* songs or pictures. This helper runs on the OpenLP co
 - `POST /add_song` — JSON `{"title": "...", "lyrics": "verse1\n\nverse2"}`
 - `POST /add_image?name=NAME` — body: JPEG or PNG bytes; returns `{"id": "<path>"}` usable with OpenLP `/api/images/live`.
 
+## Download / Сваляне
+Releases: https://github.com/prosveten-design/openlp-pomoshtnik/releases (built from this repository by GitHub Actions).
+
 ## Code signing policy
-Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/)
-(once approved). Releases are built from this repository by GitHub Actions.
+Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+This project uses the SignPath Foundation for code signing: release `.exe` files are built from this repository by
+GitHub Actions and signed by SignPath Foundation.
+
+## Privacy policy
+This program does not collect, store or send any personal data and makes no internet connections. It only listens on the
+local network, accepts songs and images sent by the user's own Pesnarka Pro app, and writes them to the user's local OpenLP
+databases on the same computer.
 
 ## License
 MIT — see [LICENSE](LICENSE).
